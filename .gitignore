@@ -4,3 +4,4 @@ calculator
 child
 *.dSYM
 *.results
+CMakeLists.txt
