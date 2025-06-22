@@ -1,0 +1,7 @@
+*:Zone.Identifier
+.idea
+calculator
+child
+*.dSYM
+*.results
+CMakeLists.txt
