@@ -1,9 +1,9 @@
 # Programming Assignment 1: Integer Sum and Average Calculation
 
 ## Team Information
-1. Team members: [TODO: Add team member names]
-2. x500: [TODO: Add x500 IDs]
-3. Division of tasks: [TODO: Describe task division]
+1. Team members: Seth Breuer, Noah Turnquist
+2. x500: Seth ([ENTER HERE]), Noah (6012920)
+3. Division of tasks: Seth handling child.c file (Task 3), Noah handling calculator.c file (Task 1 and Task 2)
 4. Lab machine used: [TODO: Specify lab machine]
 
 ## Design Specifications
