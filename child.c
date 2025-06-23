@@ -17,7 +17,9 @@ int main(int argc, char *argv[]) {
    
     const char *file_path;
     int pipe_fd = -1;
+
     /* TODO: Get path to the file */ 
+    file_path = argv[1];
 
     /* TODO: Get the file descriptor from the command line in Phase 2 */
 
@@ -28,14 +30,32 @@ int main(int argc, char *argv[]) {
 }
 
 void process_file(const char *file_path, int pipe_fd){
-    int count;
-    long sum;
+    int count = 0;
+    long sum = 0;
     /* TODO: Task 3 - Open file and extract numbers */
-        
+    FILE *fp = fopen(file_path, "r");
+
+    if(fp == NULL) {
+       fprintf(stderr,"error opening file.\n");
+       exit(1);
+    }
     /* Read integers from file, one per line */
+    int integer;
+    while(1) {
+        int result = fscanf(fp, "%d", &integer);
+        if(result ==1){
+            count++;
+            sum+= integer;
+        } else if(result == EOF) {
+            break;
+        } else {
+            fprintf(stderr,"Non-integer line.\n");
+            break;
+        }
+    }
     
     /* Remember to close the file */
-    
+    fclose(fp);
     /* Phase 1: Write results to .results file */
     write_results_to_file(file_path, count, sum);
     
@@ -46,9 +66,6 @@ void process_file(const char *file_path, int pipe_fd){
 
 void write_results_to_file(const char *original_path, int count, long sum) {
     /* TODO: Create .results filename */
-<<<<<<< HEAD
-        
-=======
     char filename[1024];
     
     strncpy(filename, original_path, sizeof(filename));
@@ -67,10 +84,29 @@ void write_results_to_file(const char *original_path, int count, long sum) {
         exit(1);
     }
 
->>>>>>> 22f550a (Updated child.c, removes existing file extension before writing to file)
     /* TODO: Write count and sum to results file */
+    char filename[1024];
     
+    strncpy(filename, original_path, sizeof(filename));
+    filename[sizeof(filename) - 1] = '\0';
+
+    char *file_extension = strrchr(filename , '.');
+    if(file_extension != NULL) {
+        *file_extension = '\0';
+    }
+ 
+    strncat(filename, ".results", sizeof(filename) - strlen(filename) -1);
+
+    FILE *fp = fopen(filename, "w");
+    if(fp == NULL) {
+        printf("Error opening file\n");
+        exit(1);
+    }
+
+    /* TODO: Write count and sum to results file */
+    fprintf(fp, "%d\n%ld\n", count, sum);
     /* Remember to close files and release resources */
+    fclose(fp);
 }
 
 void send_results_via_pipe(int pipe_fd, int count, long sum){
