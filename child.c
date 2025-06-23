@@ -67,13 +67,23 @@ void process_file(const char *file_path, int pipe_fd){
 void write_results_to_file(const char *original_path, int count, long sum) {
     /* TODO: Create .results filename */
     char filename[1024];
-    snprintf(filename, sizeof(filename), "%s.results", original_path);
+    
+    strncpy(filename, original_path, sizeof(filename));
+    filename[sizeof(filename) - 1] = '\0';
+
+    char *file_extension = strrchr(filename , '.');
+    if(file_extension != NULL) {
+        *file_extension = '\0';
+    }
+ 
+    strncat(filename, ".results", sizeof(filename) - strlen(filename) -1);
 
     FILE *fp = fopen(filename, "w");
-    if (fp == NULL) {
-       printf("Error opening file\n");
-       exit(1);
+    if(fp == NULL) {
+        printf("Error opening file\n");
+        exit(1);
     }
+
     /* TODO: Write count and sum to results file */
     fprintf(fp, "%d\n%ld\n", count, sum);
     /* Remember to close files and release resources */
