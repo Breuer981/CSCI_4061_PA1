@@ -46,7 +46,28 @@ void process_file(const char *file_path, int pipe_fd){
 
 void write_results_to_file(const char *original_path, int count, long sum) {
     /* TODO: Create .results filename */
+<<<<<<< HEAD
         
+=======
+    char filename[1024];
+    
+    strncpy(filename, original_path, sizeof(filename));
+    filename[sizeof(filename) - 1] = '\0';
+
+    char *file_extension = strrchr(filename , '.');
+    if(file_extension != NULL) {
+        *file_extension = '\0';
+    }
+ 
+    strncat(filename, ".results", sizeof(filename) - strlen(filename) -1);
+
+    FILE *fp = fopen(filename, "w");
+    if(fp == NULL) {
+        printf("Error opening file\n");
+        exit(1);
+    }
+
+>>>>>>> 22f550a (Updated child.c, removes existing file extension before writing to file)
     /* TODO: Write count and sum to results file */
     
     /* Remember to close files and release resources */
