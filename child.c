@@ -84,26 +84,6 @@ void write_results_to_file(const char *original_path, int count, long sum) {
         exit(1);
     }
 
-    /* TODO: Write count and sum to results file */
-    char filename[1024];
-    
-    strncpy(filename, original_path, sizeof(filename));
-    filename[sizeof(filename) - 1] = '\0';
-
-    char *file_extension = strrchr(filename , '.');
-    if(file_extension != NULL) {
-        *file_extension = '\0';
-    }
- 
-    strncat(filename, ".results", sizeof(filename) - strlen(filename) -1);
-
-    FILE *fp = fopen(filename, "w");
-    if(fp == NULL) {
-        printf("Error opening file\n");
-        exit(1);
-    }
-
-    /* TODO: Write count and sum to results file */
     fprintf(fp, "%d\n%ld\n", count, sum);
     /* Remember to close files and release resources */
     fclose(fp);
