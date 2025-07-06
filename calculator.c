@@ -119,8 +119,9 @@ void create_pipes_and_execute_children_processes(const char *dir_path, int num_f
             int pid = fork();
             if (pid == 0) { // Child process
                 close(fds[current_child][0]); // Close read end of pipe in child
-                dup2(fds[current_child][1], STDOUT_FILENO); // Child processes sends pipe info by writing to STDOUT
-                execl("child", "child", filepath, NULL);
+                char write_fd[MAX_PATH_LENGTH];
+                sprintf(write_fd, "%d", fds[current_child][1]);
+                execl("child", "child", filepath, write_fd, NULL);
             } else if (pid == -1) { // Failure
                 fprintf(stderr, "Error: forking child process.\n");
                 return;
@@ -142,12 +143,18 @@ void create_pipes_and_execute_children_processes(const char *dir_path, int num_f
         for (int i = 0; i < num_files; i++) {
             if (file_info[i].open) { // Still more to read
                 char buffer[BUFFER_SIZE];
-                int bytes_read = read(fds[i][0], buffer, sizeof(buffer));
+                int bytes_read = read(fds[i][0], buffer, sizeof(buffer) - 1);
                 if (bytes_read > 0) { // We received info from child pipe
-                    sscanf(buffer, " %d %d", &(file_info[i].num_ints), &(file_info[i].sum)); // Parse info into ints
-
-                    open_children--;
-                    file_info[i].open = 0; // Mark this file as closed so we don't keep trying to read from it
+                    buffer[bytes_read] = '\0';
+                    // Parse info into ints
+                    if (sscanf(buffer, " %d %d", &(file_info[i].num_ints), &(file_info[i].sum)) != 2) {
+                        printf("Error: Unable to read values from buffer\n");
+                        exit(EXIT_FAILURE);
+                    } else {
+                        open_children--;
+                        file_info[i].open = 0; // Mark this file as closed so we don't keep trying to read from it
+                        close(fds[i][0]); // Close read end of pipe now that we have received desired info
+                    }
                 }
             }
         }
@@ -173,5 +180,5 @@ void calculate_and_print_final_results(FILE_INFO* file_info, int num_files) {
 
     total_ints = total_ints > 0 ? total_ints : 1; // Handle the case of an empty directory so we don't divide by 0
     printf("SUM: %5d\n", total_sum);
-    printf("AVERAGE: %f\n", (double) total_sum / total_ints);
+    printf("AVERAGE: %.3f\n", (double) total_sum / total_ints);
 }
