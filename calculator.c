@@ -41,7 +41,7 @@ void process_directory(const char *dir_path) {
 
     // Check directory exists
     if (opendir(dir_path) == NULL) {
-        fprintf(stderr, "Error opening specified directory\n");
+        fprintf(stderr, "Error opening specified directory: %s. Dir does not exist.\n", dir_path);
         exit(EXIT_FAILURE);
     }
 
