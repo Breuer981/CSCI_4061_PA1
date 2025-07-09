@@ -15,7 +15,7 @@
 
 ### Phase 2 Design
 - Pipe communication strategy: Open pipes and store file descriptors in two-dimensional array, each row contains the read and write FDs for that child. Closed relevant end of pipes in calculator.c, then fork and exec child process, and pass to child process the needed FD number for that child.
-- Data transmission format:
+- Data transmission format: In child.c receive file descriptor ID and then send integers over write end of pipe to parent via write() command.
 - Synchronization approach: Created a struct for each child process, containing the filename, process ID, sum, number of ints, and whether that process is finished or not. Using this information, I set up a while loop that continously checks if there is info in the buffer for each child process. Once there is data in the buffer, that info is read into a string and then parsed into the relevant integers. That child process is then marked as closed. We continue this loop until we have received data from all of the child processes.
 
 ## Challenges Faced
