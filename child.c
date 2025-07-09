@@ -7,7 +7,6 @@ void write_results_to_file(const char *original_path, int count, long sum);
 void send_results_via_pipe(int pipe_fd, int count, long sum);
 
 int main(int argc, char *argv[]) {
-    /* TODO: Task 3 - Receive file path from command line */
     /* Phase 1: Only file path is needed */
     /* Phase 2: Both file path and pipe fd are needed */
     if (argc < 2 || argc > 3) {
@@ -18,10 +17,11 @@ int main(int argc, char *argv[]) {
     const char *file_path;
     int pipe_fd = -1;
 
-    /* TODO: Get path to the file */ 
-    file_path = argv[1];
+    if(argc == 3) {
+        pipe_fd = atoi(argv[2]);
+    }
 
-    /* TODO: Get the file descriptor from the command line in Phase 2 */
+    file_path = argv[1];
 
     /* Process the file */
     process_file(file_path, pipe_fd);
@@ -32,7 +32,6 @@ int main(int argc, char *argv[]) {
 void process_file(const char *file_path, int pipe_fd){
     int count = 0;
     long sum = 0;
-    /* TODO: Task 3 - Open file and extract numbers */
     FILE *fp = fopen(file_path, "r");
 
     if(fp == NULL) {
@@ -60,12 +59,11 @@ void process_file(const char *file_path, int pipe_fd){
     write_results_to_file(file_path, count, sum);
     
     /* Phase 2: Send results via pipe */
-    /* TODO: Task 4 - Implement pipe communication */
     /* send_results_via_pipe(pipe_fd, count, sum); */
+    send_results_via_pipe(pipe_fd, count, sum);
 }
 
 void write_results_to_file(const char *original_path, int count, long sum) {
-    /* TODO: Create .results filename */
     char filename[1024];
     
     strncpy(filename, original_path, sizeof(filename));
@@ -90,8 +88,19 @@ void write_results_to_file(const char *original_path, int count, long sum) {
 }
 
 void send_results_via_pipe(int pipe_fd, int count, long sum){
-    /* TODO: Task 4 - Send PipeMessage through pipe */
     /* This function will be implemented in Phase 2 */
-    /* TODO: Write message to pipe */
     /* Hint: The pipe file descriptor should be passed somehow */
+    
+
+    char PipeMessage[64]; /* length longer than needed */
+    int message_length = snprintf(PipeMessage, sizeof(PipeMessage), "%d %d", count, (int)sum);
+    
+    if(message_length < 0) {
+        printf("Error snprintf\n");
+        exit(1);
+    }
+
+    write(pipe_fd, PipeMessage, message_length);
+
+    close(pipe_fd);
 }
