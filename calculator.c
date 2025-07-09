@@ -39,6 +39,12 @@ int main(int argc, char *argv[]) {
 void process_directory(const char *dir_path) {
     /* TODO: Task 1 - Directory handling */
 
+    // Check directory exists
+    if (opendir(dir_path) == NULL) {
+        fprintf(stderr, "Error opening specified directory\n");
+        exit(EXIT_FAILURE);
+    }
+
     /* Count files first to allocate memory */
     int num_files = count_files_in_directory(dir_path);
 
@@ -113,7 +119,7 @@ void create_pipes_and_execute_children_processes(const char *dir_path, int num_f
             sprintf(filepath, "%s/%s", dir_path, entry->d_name);
 
             if (pipe(fds[current_child]) != 0) {
-                printf("Error creating pipe.\n");
+                fprintf(stderr, "Error creating pipe.\n");
                 exit(EXIT_FAILURE);
             }
             int pid = fork();
@@ -148,7 +154,7 @@ void create_pipes_and_execute_children_processes(const char *dir_path, int num_f
                     buffer[bytes_read] = '\0';
                     // Parse info into ints
                     if (sscanf(buffer, " %d %d", &(file_info[i].num_ints), &(file_info[i].sum)) != 2) {
-                        printf("Error: Unable to read values from buffer\n");
+                        fprintf(stderr, "Error: Unable to read values from buffer\n");
                         exit(EXIT_FAILURE);
                     } else {
                         open_children--;
