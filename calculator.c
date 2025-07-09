@@ -43,7 +43,6 @@ void process_directory(const char *dir_path) {
     DIR *tempdir = opendir(dir_path);
     if (tempdir == NULL) {
         fprintf(stderr, "Error opening specified directory: %s. Dir does not exist.\n", dir_path);
-        closedir(tempdir);
         exit(EXIT_FAILURE);
     }
     closedir(tempdir);
@@ -104,7 +103,7 @@ void create_pipes_and_execute_children_processes(const char *dir_path, int num_f
     DIR *dir_ptr = opendir(dir_path);
     if (dir_ptr == NULL) {
         fprintf(stderr, "Error: issue opening directory.\n");
-        return;
+        exit(EXIT_FAILURE);
     }
 
 
@@ -134,7 +133,8 @@ void create_pipes_and_execute_children_processes(const char *dir_path, int num_f
                 execl("child", "child", filepath, write_fd, NULL);
             } else if (pid == -1) { // Failure
                 fprintf(stderr, "Error: forking child process.\n");
-                return;
+                closedir(dir_ptr);
+                exit(EXIT_FAILURE);
             } else { // Parent process
                 close(fds[current_child][1]); // Close write end of pipe in parent
 
